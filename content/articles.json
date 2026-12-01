@@ -1,5 +1,14 @@
 [
   {
+    "slug": "gitea-cve-2026-60004-diffpatch-hook-rce",
+    "kind": "markdown",
+    "title": "CVE-2026-60004 复盘：Gitea diffpatch 植入 Git 钩子到 RCE（春秋云镜）",
+    "summary": "春秋云镜 CVE 复现：默认开放注册拿账号建私有仓，diffpatch 两次提交把 hooks/post-index-change 写进裸仓库，钩子以 git 身份执行；回显写进仓库 ref，经 smart HTTP 取回，/flag 落在服务账号可读范围。",
+    "publishedAt": "2026-12-01",
+    "category": "春秋",
+    "source": "/content/gitea-cve-2026-60004-diffpatch-hook-rce.md"
+  },
+  {
     "slug": "conduit-modbus-valve",
     "kind": "pdf",
     "title": "Conduit 靶机复盘：未认证 Modbus/TCP 阀门标签命令注入到 root",
