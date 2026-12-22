@@ -1,5 +1,15 @@
 [
   {
+    "slug": "tinypod-ssti-pickle-page-cache",
+    "kind": "pdf",
+    "title": "TinyPod 非预期解法：Jinja2 SSTI → 容器内 pickle → CVE-2026-99284 页缓存写",
+    "summary": "TinyPod 非预期解法：/promo/ 留言板的 Jinja2 SSTI 拆词绕过黑名单拿下 pod-web，借 query_server 调试分支的 pickle 反序列化落到 pod-inner root；再用 CVE-2026-99284 改写 /etc/passwd 页缓存，以原口令 SSH 登录拿到宿主机 root。",
+    "publishedAt": "2026-12-22",
+    "category": "渗透测试",
+    "source": "/content/tinypod.pdf",
+    "pages": 11
+  },
+  {
     "slug": "gitea-cve-2026-60004-diffpatch-hook-rce",
     "kind": "markdown",
     "title": "CVE-2026-60004 复盘：Gitea diffpatch 植入 Git 钩子到 RCE（春秋云镜）",
