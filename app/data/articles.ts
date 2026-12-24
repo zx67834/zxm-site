@@ -32,6 +32,11 @@ export function monthHeading(key: string) {
   return `${year} · ${Number(month)}月`;
 }
 
+export function formatArticleDate(publishedAt: string) {
+  const [, month, day] = publishedAt.split("-");
+  return `${Number(month)}月${Number(day)}号`;
+}
+
 export function groupArticlesByMonth(items: Article[]) {
   return items.reduce<{ key: string; items: Article[] }[]>((groups, article) => {
     const key = article.publishedAt.slice(0, 7);
@@ -64,5 +69,5 @@ export function getArticleFormat(article: Article) {
 }
 
 export function getArticleMeta(article: Article) {
-  return `${getArticleFormat(article)} · ${article.publishedAt.slice(0, 7).replace("-", ".")}`;
+  return `${getArticleFormat(article)} · ${formatArticleDate(article.publishedAt)}`;
 }

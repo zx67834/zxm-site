@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {
   articles,
+  formatArticleDate,
   getArticleFormat,
   getArticleHref,
   groupArticlesByMonth,
@@ -14,7 +15,7 @@ function ArticleCard({ item, index }: { item: Article; index: number }) {
     <span className="library-kind" data-category={item.category}>{item.category}</span>
     <h3>{item.title}</h3>
     <p>{item.summary}</p>
-    <time>{item.publishedAt.slice(0, 7).replace("-", ".")} · {getArticleFormat(item)}</time>
+    <time dateTime={item.publishedAt}>{formatArticleDate(item.publishedAt)} · {getArticleFormat(item)}</time>
     <span className="library-open">进入独立阅读页 ↗</span>
   </Link>;
 }
