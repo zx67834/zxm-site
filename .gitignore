@@ -42,4 +42,3 @@ next-env.d.ts
 /work/
 /tmp/
 /public/content/static-blog-note.pdf
-/public/pdf.worker.min.js

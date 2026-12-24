@@ -251,8 +251,10 @@ function PdfScroll({ source, title }: { source: string; title: string }) {
     let destroy: (() => void) | undefined;
 
     const render = async () => {
-      const pdfjs = await import("pdfjs-dist");
-      pdfjs.GlobalWorkerOptions.workerSrc = `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/pdf.worker.min.js`;
+      // Browser build shipped as a static file. The npm package also depends on a Node-only canvas addon, and that lockfile does not install on Linux.
+      const base = process.env.NEXT_PUBLIC_BASE_PATH || "";
+      const pdfjs = await import(/* webpackIgnore: true */ /* @vite-ignore */ `${base}/pdfjs/pdf.min.js`);
+      pdfjs.GlobalWorkerOptions.workerSrc = `${base}/pdfjs/pdf.worker.min.js`;
       const task = pdfjs.getDocument({ url: source });
       destroy = () => { void task.destroy(); };
       const pdf = await task.promise;
