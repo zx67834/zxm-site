@@ -6,10 +6,10 @@
     "node": ">=22.13.0"
   },
   "scripts": {
-    "dev": "vinext dev",
+    "dev": "node scripts/copy-pdf-worker.mjs && vinext dev",
     "articles:check": "node scripts/validate-articles.mjs",
-    "build": "npm run articles:check && vinext build",
-    "build:pages": "npm run articles:check && next build",
+    "build": "npm run articles:check && node scripts/copy-pdf-worker.mjs && vinext build",
+    "build:pages": "npm run articles:check && node scripts/copy-pdf-worker.mjs && next build",
     "start": "vinext start",
     "test": "npm run build && node --test tests/rendered-html.test.mjs",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
@@ -20,6 +20,7 @@
   "dependencies": {
     "drizzle-orm": "0.45.2",
     "next": "16.2.6",
+    "pdfjs-dist": "^6.5.438",
     "react": "19.2.6",
     "react-dom": "19.2.6",
     "react-loading-skeleton": "3.5.0"

@@ -237,6 +237,77 @@ function MarkdownBody({ source }: { source: string }) {
   return <article className="markdown-body markdown-body--page">{blocks}</article>;
 }
 
+function PdfScroll({ source, title }: { source: string; title: string }) {
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const pagesRef = useRef<HTMLDivElement>(null);
+  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    const pages = pagesRef.current;
+    const scroller = scrollerRef.current;
+    if (!pages || !scroller) return;
+    let cancelled = false;
+    let destroy: (() => void) | undefined;
+
+    const render = async () => {
+      const pdfjs = await import("pdfjs-dist");
+      pdfjs.GlobalWorkerOptions.workerSrc = `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/pdf.worker.min.js`;
+      const task = pdfjs.getDocument({ url: source });
+      destroy = () => { void task.destroy(); };
+      const pdf = await task.promise;
+      if (cancelled) return;
+      pages.replaceChildren();
+      const width = Math.max(scroller.clientWidth, 320);
+      const dpr = Math.min(window.devicePixelRatio || 1, width < 720 ? 1.5 : 2);
+      for (let number = 1; number <= pdf.numPages; number += 1) {
+        if (cancelled) return;
+        const page = await pdf.getPage(number);
+        const unscaled = page.getViewport({ scale: 1 });
+        const viewport = page.getViewport({ scale: (width / unscaled.width) * dpr });
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.floor(viewport.width);
+        canvas.height = Math.floor(viewport.height);
+        canvas.style.width = "100%";
+        canvas.style.height = "auto";
+        canvas.setAttribute("role", "img");
+        canvas.setAttribute("aria-label", `${title}，第 ${number} 页`);
+        pages.appendChild(canvas);
+        await page.render({ canvas, viewport }).promise;
+        if (number === 1) setStatus("ready");
+      }
+      setStatus("ready");
+    };
+
+    render().catch(() => {
+      if (!cancelled) setStatus("error");
+    });
+
+    return () => {
+      cancelled = true;
+      destroy?.();
+    };
+  }, [source, title]);
+
+  const onScroll = (event: UIEvent<HTMLDivElement>) => {
+    const reader = event.currentTarget;
+    const available = reader.scrollHeight - reader.clientHeight;
+    setProgress(available > 0 ? Math.min(1, reader.scrollTop / available) : 0);
+  };
+
+  return <div className="pdf-scroll" ref={scrollerRef} onScroll={onScroll}>
+    <div className="reading-progress" aria-hidden="true">
+      <i style={{ transform: `scaleX(${progress})` }} />
+    </div>
+    {status === "loading" && <p className="pdf-scroll-status">正在打开文章…</p>}
+    {status === "error" && <div className="article-load-state" role="alert">
+      <strong>这一页打不开</strong>
+      <a href={source}>直接打开 PDF</a>
+    </div>}
+    <div ref={pagesRef} />
+  </div>;
+}
+
 export default function DocumentReader({ kind, source, title }: DocumentReaderProps) {
   const [markdown, setMarkdown] = useState("");
   const [loadError, setLoadError] = useState(false);
@@ -275,13 +346,7 @@ export default function DocumentReader({ kind, source, title }: DocumentReaderPr
   };
 
   if (kind === "pdf") {
-    return <div className="pdf-viewport">
-      <iframe
-        className="pdf-frame pdf-frame--page"
-        src={`${resolvedSource}#toolbar=0&navpanes=0&scrollbar=0&view=FitH`}
-        title={title}
-      />
-    </div>;
+    return <PdfScroll source={resolvedSource} title={title} />;
   }
 
   if (loadError) {
