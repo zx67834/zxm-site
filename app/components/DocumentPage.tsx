@@ -15,7 +15,7 @@ export default function DocumentPage({ kind, title, meta, source }: DocumentPage
     <nav className="document-nav">
       <SiteLogo />
       <div>
-        <Link href="/articles">归档</Link>
+        <Link href="/articles">文章归档</Link>
         <Link href="/links">友链</Link>
         <Link href="/terminal">终端</Link>
         <ThemeToggle />
@@ -26,7 +26,7 @@ export default function DocumentPage({ kind, title, meta, source }: DocumentPage
         <span>{meta}</span>
         <h1>{title}</h1>
       </div>
-      <Link className="document-back" href="/articles"><span aria-hidden="true">←</span> 返回归档</Link>
+      <Link className="document-back" href="/articles"><span aria-hidden="true">←</span> 返回文章归档</Link>
     </header>
     <section className={`document-surface document-surface--${kind}`}>
       <DocumentReader kind={kind} source={source} title={title} />

@@ -54,7 +54,7 @@ export default function Terminal() {
     "tree       查看目录树", "cat FILE   查看文件", "history    命令历史",
     "fortune    随机一句话", "uptime     本次会话时长", "whoami     当前身份",
     "id / pwd   用户与路径", "date       当前时间", "uname -a   系统信息",
-    "echo TEXT  输出文本", "open blog  前往归档", "social     GitHub / Gitee",
+    "echo TEXT  输出文本", "open blog  前往文章归档", "social     GitHub / Gitee",
   ].join("\n"), []);
 
   const resetCompletion = () => {

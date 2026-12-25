@@ -9,7 +9,7 @@ export default function LinksPage() {
     <div className="subpage-background"><NodeField /></div>
     <nav className="subpage-nav preview-container preview-container--wide">
       <SiteLogo />
-      <div><Link href="/">首页</Link><Link href="/articles">归档</Link><Link href="/terminal">终端</Link><ThemeToggle /></div>
+      <div><Link href="/">首页</Link><Link href="/articles">文章归档</Link><Link href="/terminal">终端</Link><ThemeToggle /></div>
     </nav>
     <section className="subpage-content preview-container">
       <p className="section-label">FRIENDS / LINKS</p>
