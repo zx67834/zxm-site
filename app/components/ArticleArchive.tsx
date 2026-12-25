@@ -44,20 +44,23 @@ export default function ArticleArchive() {
 
   return <div className="library-archive">
     <div className="library-toolbar">
-      <label className="library-search">
-        <span>搜索</span>
-        <input
-          type="search"
-          value={query}
-          placeholder="标题或摘要"
-          enterKeyHint="search"
-          onChange={event => writeParams(params => {
-            const next = event.target.value;
-            if (next) params.set("q", next);
-            else params.delete("q");
-          })}
-        />
-      </label>
+      <div className="library-toolbar-top">
+        <label className="library-search">
+          <input
+            type="search"
+            value={query}
+            placeholder="搜索标题或摘要"
+            aria-label="搜索文章"
+            enterKeyHint="search"
+            onChange={event => writeParams(params => {
+              const next = event.target.value;
+              if (next) params.set("q", next);
+              else params.delete("q");
+            })}
+          />
+        </label>
+        <Link className="library-archive-meta" href="/articles/">全部文章 · 按日期</Link>
+      </div>
       <nav className="library-filters" aria-label="文章分类">
         <button className={`library-filter${!category ? " is-active" : ""}`} type="button" onClick={() => writeParams(params => params.delete("category"))}>
           全部<b>{articles.length}</b>
@@ -73,7 +76,6 @@ export default function ArticleArchive() {
           </button>
         ))}
       </nav>
-      <Link className="library-archive-meta" href="/articles/">全部文章 · 按日期</Link>
     </div>
 
     {!knownCategory || filtered.length === 0 ? (
@@ -85,10 +87,12 @@ export default function ArticleArchive() {
         items: group.items,
       }))} />
     ) : (
-      <div className="library-grid">
-        {needle ? <p className="library-search-count">{filtered.length} 篇</p> : null}
-        {filtered.map((item, index) => <ArticleCard item={item} index={index} key={item.slug} />)}
-      </div>
+      <>
+        {needle ? <p className="library-search-count">找到 {filtered.length} 篇</p> : null}
+        <div className="library-grid">
+          {filtered.map((item, index) => <ArticleCard item={item} index={index} key={item.slug} />)}
+        </div>
+      </>
     )}
   </div>;
 }
