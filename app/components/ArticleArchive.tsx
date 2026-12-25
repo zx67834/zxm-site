@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo, useSyncExternalStore } from "react";
-import { articleCategories, articles, formatArticleDate, getArticleHref, type Article } from "../data/articles";
+import { ArticleCard } from "./ArticleLibrary";
+import { articleCategories, articles, type Article } from "../data/articles";
 
 const machineCategories = new Set(["HackMyVM", "春秋"]);
 
@@ -30,11 +30,6 @@ function writeParams(mutate: (params: URLSearchParams) => void) {
 
 function kindOf(article: Article) {
   return machineCategories.has(article.category) ? "machine" : "notes";
-}
-
-function archiveDate(publishedAt: string) {
-  const [year, month, day] = publishedAt.split("-");
-  return `${year}.${Number(month)}.${Number(day)}`;
 }
 
 export default function ArticleArchive() {
@@ -103,14 +98,8 @@ export default function ArticleArchive() {
     {!knownCategory || filtered.length === 0 ? (
       <p className="library-empty">没有匹配的文章。</p>
     ) : (
-      <div className="catalogue-list">
-        {filtered.map(article => (
-          <Link className="catalogue-record" href={getArticleHref(article)} key={article.slug}>
-            <time dateTime={article.publishedAt} title={formatArticleDate(article.publishedAt)}>{archiveDate(article.publishedAt)}</time>
-            <strong>{article.title}</strong>
-            <span>{article.category}</span>
-          </Link>
-        ))}
+      <div className="library-grid">
+        {filtered.map((article, index) => <ArticleCard item={article} index={index} key={article.slug} />)}
       </div>
     )}
     <p className="catalogue-foot">{filtered.length === articles.length ? `共 ${articles.length} 篇` : `找到 ${filtered.length} 篇`}</p>
