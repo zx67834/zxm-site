@@ -249,26 +249,22 @@ function PdfScroll({ source, title }: { source: string; title: string }) {
     if (!pages || !scroller) return;
     let cancelled = false;
     let destroy: (() => void) | undefined;
-    let observer: IntersectionObserver | undefined;
-    const rendered = new Set<number>();
-    const pending = new Set<number>();
-    let pdfDoc: { numPages: number; getPage: (n: number) => Promise<{ getViewport: (o: { scale: number }) => { width: number; height: number }; render: (o: { canvas: HTMLCanvasElement; viewport: unknown }) => { promise: Promise<void> } }> } | null = null;
 
-    const metrics = () => {
+    const render = async () => {
+      // Browser build shipped as a static file. The npm package also depends on a Node-only canvas addon, and that lockfile does not install on Linux.
+      const base = process.env.NEXT_PUBLIC_BASE_PATH || "";
+      const pdfjs = await import(/* webpackIgnore: true */ /* @vite-ignore */ `${base}/pdfjs/pdf.min.js`);
+      pdfjs.GlobalWorkerOptions.workerSrc = `${base}/pdfjs/pdf.worker.min.js`;
+      const task = pdfjs.getDocument({ url: source });
+      destroy = () => { void task.destroy(); };
+      const pdf = await task.promise;
+      if (cancelled) return;
+      pages.replaceChildren();
       const width = Math.max(scroller.clientWidth, 320);
-      const dpr = Math.min(window.devicePixelRatio || 1, width < 720 ? 1.25 : 1.5);
-      return { width, dpr };
-    };
-
-    const renderPage = async (number: number) => {
-      if (!pdfDoc || cancelled || rendered.has(number) || pending.has(number)) return;
-      const slot = pages.querySelector<HTMLElement>(`[data-page="${number}"]`);
-      if (!slot) return;
-      pending.add(number);
-      try {
-        const page = await pdfDoc.getPage(number);
+      const dpr = Math.min(window.devicePixelRatio || 1, width < 720 ? 1.5 : 2);
+      for (let number = 1; number <= pdf.numPages; number += 1) {
         if (cancelled) return;
-        const { width, dpr } = metrics();
+        const page = await pdf.getPage(number);
         const unscaled = page.getViewport({ scale: 1 });
         const viewport = page.getViewport({ scale: (width / unscaled.width) * dpr });
         const canvas = document.createElement("canvas");
@@ -278,70 +274,19 @@ function PdfScroll({ source, title }: { source: string; title: string }) {
         canvas.style.height = "auto";
         canvas.setAttribute("role", "img");
         canvas.setAttribute("aria-label", `${title}，第 ${number} 页`);
-        slot.replaceChildren(canvas);
-        slot.style.minHeight = "";
+        pages.appendChild(canvas);
         await page.render({ canvas, viewport }).promise;
-        rendered.add(number);
         if (number === 1) setStatus("ready");
-      } catch {
-        if (!cancelled && number === 1) setStatus("error");
-      } finally {
-        pending.delete(number);
       }
+      setStatus("ready");
     };
 
-    const start = async () => {
-      const base = process.env.NEXT_PUBLIC_BASE_PATH || "";
-      const workerSrc = `${base}/pdfjs/pdf.worker.min.js`;
-      if (!document.head.querySelector(`link[data-pdf-worker="${workerSrc}"]`)) {
-        const preload = document.createElement("link");
-        preload.rel = "preload";
-        preload.as = "script";
-        preload.href = workerSrc;
-        preload.dataset.pdfWorker = workerSrc;
-        document.head.appendChild(preload);
-      }
-      const pdfjs = await import(/* webpackIgnore: true */ /* @vite-ignore */ `${base}/pdfjs/pdf.min.js`);
-      pdfjs.GlobalWorkerOptions.workerSrc = workerSrc;
-      const task = pdfjs.getDocument({
-        url: source,
-        disableAutoFetch: true,
-        disableStream: true,
-        rangeChunkSize: 65536,
-      });
-      destroy = () => { void task.destroy(); };
-      pdfDoc = await task.promise;
-      if (cancelled || !pdfDoc) return;
-      const first = await pdfDoc.getPage(1);
-      if (cancelled) return;
-      const unscaled = first.getViewport({ scale: 1 });
-      const estimated = Math.max(240, Math.round(unscaled.height * (metrics().width / unscaled.width)));
-      pages.replaceChildren();
-      for (let number = 1; number <= pdfDoc.numPages; number += 1) {
-        const slot = document.createElement("div");
-        slot.className = "pdf-page";
-        slot.dataset.page = String(number);
-        slot.style.minHeight = `${estimated}px`;
-        pages.appendChild(slot);
-      }
-      observer = new IntersectionObserver(entries => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          const number = Number((entry.target as HTMLElement).dataset.page);
-          void renderPage(number);
-        }
-      }, { root: scroller, rootMargin: "700px 0px" });
-      for (const slot of pages.children) observer.observe(slot);
-      await renderPage(1);
-    };
-
-    start().catch(() => {
+    render().catch(() => {
       if (!cancelled) setStatus("error");
     });
 
     return () => {
       cancelled = true;
-      observer?.disconnect();
       destroy?.();
     };
   }, [source, title]);

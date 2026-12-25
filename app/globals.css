@@ -217,8 +217,6 @@ button,input { font:inherit; }
 .pdf-scroll { position:relative; height:100%; overflow:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; touch-action:pan-y; background:#202124; }
 .pdf-scroll canvas { display:block; width:100%; height:auto; background:#fff; }
 .pdf-scroll canvas + canvas { margin-top:8px; }
-.pdf-scroll .pdf-page { background:#fff; }
-.pdf-scroll .pdf-page + .pdf-page { margin-top:8px; }
 .pdf-scroll-status { position:absolute; z-index:1; margin:0; padding:28px 20px; color:#7ee7b7; font:13px/1.6 ui-monospace,monospace; letter-spacing:.08em; }
 .reader-footer { flex:0 0 auto; padding:13px 28px; border-top:1px solid rgba(255,255,255,.08); text-align:right; }
 .reader-footer a { color:#a5b4fc; text-decoration:none; font-size:11px; }
