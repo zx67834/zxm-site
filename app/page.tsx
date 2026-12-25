@@ -76,7 +76,6 @@ export default function Home() {
         <SiteLogo />
         <div>
           <Link href="/articles">文章</Link>
-          <Link href="/articles/archive">归档</Link>
           <Link href="/links">友链</Link>
           <Link href="/terminal">终端</Link>
           <ThemeToggle />
@@ -164,20 +163,13 @@ export default function Home() {
     <section className="preview-section preview-container" id="explore">
       <div className="section-heading">
         <h2 className="section-label">03 / EXPLORE</h2>
-        <span className="section-note">找文章，或者去终端晃一圈</span>
+        <span className="section-note">去终端晃一圈</span>
       </div>
       <div className="explore-panel">
-        <div className="explore-panel-label"><span>INDEX</span><strong>分类是目录；终端是另一扇可以敲的门。</strong></div>
+        <div className="explore-panel-label"><span>SHELL</span><strong>不连接任何机器，只在浏览器里敲。</strong></div>
         <div className="explore-rows">
-          <Link className="explore-row" href="/articles/archive">
-            <span className="explore-index">01</span>
-            <span className="explore-meta">TAXONOMY / ARCHIVE</span>
-            <h3>分类和归档</h3>
-            <small>生活 / HackMyVM / 春秋 / 渗透测试</small>
-            <b aria-hidden="true">↗</b>
-          </Link>
           <Link className="explore-row explore-row--terminal" href="/terminal">
-            <span className="explore-index">02</span>
+            <span className="explore-index">01</span>
             <span className="explore-meta">PLAY / SHELL</span>
             <h3>终端</h3>
             <small>help / whoami / ls -a</small>
