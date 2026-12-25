@@ -303,33 +303,13 @@ function PdfScroll({ source, title }: { source: string; title: string }) {
       }
       const pdfjs = await import(/* webpackIgnore: true */ /* @vite-ignore */ `${base}/pdfjs/pdf.min.js`);
       pdfjs.GlobalWorkerOptions.workerSrc = workerSrc;
-      const head = await fetch(source, { method: "HEAD" });
-      const length = Number(head.headers.get("content-length"));
-      if (!head.ok || !Number.isFinite(length) || length <= 0) throw new Error("PDF length unavailable");
-      const transport = new pdfjs.PDFDataRangeTransport(length);
-      const controller = new AbortController();
-      transport.requestDataRange = (begin: number, end: number) => {
-        fetch(source, {
-          headers: { Range: `bytes=${begin}-${end - 1}` },
-          signal: controller.signal,
-        }).then(async response => {
-          if (response.status !== 206) throw new Error(`PDF range ${response.status}`);
-          transport.onDataRange(begin, new Uint8Array(await response.arrayBuffer()));
-        }).catch(error => {
-          if (error instanceof DOMException && error.name === "AbortError") return;
-        });
-      };
-      transport.abort = () => controller.abort();
       const task = pdfjs.getDocument({
-        range: transport,
+        url: source,
         disableAutoFetch: true,
         disableStream: true,
         rangeChunkSize: 65536,
       });
-      destroy = () => {
-        controller.abort();
-        void task.destroy();
-      };
+      destroy = () => { void task.destroy(); };
       pdfDoc = await task.promise;
       if (cancelled || !pdfDoc) return;
       const first = await pdfDoc.getPage(1);
