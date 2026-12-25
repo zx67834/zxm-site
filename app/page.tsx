@@ -75,7 +75,7 @@ export default function Home() {
       <nav className="preview-nav preview-container preview-container--wide">
         <SiteLogo />
         <div>
-          <Link href="/articles">文章归档</Link>
+          <Link href="/articles">归档</Link>
           <Link href="/links">友链</Link>
           <Link href="/terminal">终端</Link>
           <ThemeToggle />
@@ -149,7 +149,7 @@ export default function Home() {
           </div>
           <span className="heatmap-scroll-hint" aria-hidden="true">左右滑动查看全年 <i>↔</i></span>
         </div>
-        <div className="writing-recent-head"><span>RECENT ACTIVITY</span><Link href="/articles">文章归档<i className="writing-arrow" aria-hidden="true" /></Link></div>
+        <div className="writing-recent-head"><span>RECENT ACTIVITY</span><Link href="/articles">全部文章<i className="writing-arrow" aria-hidden="true" /></Link></div>
         <ol className="writing-recent">
           {articles.slice(0, 4).map(article => <li key={article.slug}>
             <Link href={getArticleHref(article)}>
@@ -163,13 +163,20 @@ export default function Home() {
     <section className="preview-section preview-container" id="explore">
       <div className="section-heading">
         <h2 className="section-label">03 / EXPLORE</h2>
-        <span className="section-note">去终端晃一圈</span>
+        <span className="section-note">去友链，或者去终端晃一圈</span>
       </div>
       <div className="explore-panel">
-        <div className="explore-panel-label"><span>SHELL</span><strong>不连接任何机器，只在浏览器里敲。</strong></div>
+        <div className="explore-panel-label"><span>ELSEWHERE</span><strong>别人的站点，和这边可以敲的终端。</strong></div>
         <div className="explore-rows">
-          <Link className="explore-row explore-row--terminal" href="/terminal">
+          <Link className="explore-row" href="/links">
             <span className="explore-index">01</span>
+            <span className="explore-meta">FRIENDS / LINKS</span>
+            <h3>友链</h3>
+            <small>闲时小记 / nini / 侯君谦</small>
+            <b aria-hidden="true">↗</b>
+          </Link>
+          <Link className="explore-row explore-row--terminal" href="/terminal">
+            <span className="explore-index">02</span>
             <span className="explore-meta">PLAY / SHELL</span>
             <h3>终端</h3>
             <small>help / whoami / ls -a</small>
