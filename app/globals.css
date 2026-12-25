@@ -1365,3 +1365,14 @@ a:focus-visible,button:focus-visible,input:focus-visible { outline:2px solid var
   .terminal-statusbar { gap:11px; padding-inline:12px; }
   .terminal-statusbar span:nth-child(2),.terminal-statusbar span:nth-child(3) { display:none; }
 }
+
+.library-toolbar { flex-wrap:wrap; }
+.library-search { display:flex; align-items:center; gap:10px; flex:1 1 220px; min-width:min(100%,220px); max-width:360px; }
+.library-search span { color:var(--muted); font:600 10px/1 ui-monospace,monospace; letter-spacing:.14em; }
+.library-search input { width:100%; min-width:0; padding:8px 12px; border:1px solid var(--line); border-radius:999px; background:color-mix(in srgb,var(--surface) 82%,transparent); color:var(--text); font:13px/1.4 Inter,"Noto Sans SC",sans-serif; outline:none; }
+.library-search input::placeholder { color:color-mix(in srgb,var(--muted) 72%,transparent); }
+.library-search input:focus { border-color:color-mix(in srgb,var(--accent) 48%,var(--line)); background:var(--surface-raised); }
+.library-search-count { grid-column:1 / -1; margin:0; color:var(--muted); font:600 10px/1 ui-monospace,monospace; letter-spacing:.12em; }
+@media(max-width:900px) {
+  .library-search { max-width:none; }
+}
