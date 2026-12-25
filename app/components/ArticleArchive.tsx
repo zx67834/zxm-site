@@ -1,14 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useSyncExternalStore } from "react";
-import { ArticleCard, ArticleGroups } from "./ArticleLibrary";
-import {
-  articleCategories,
-  articles,
-  groupArticlesByCategory,
-  groupArticlesByMonth,
-  monthHeading,
-} from "../data/articles";
+import { articleCategories, articles, formatArticleDate, getArticleHref, type Article } from "../data/articles";
+
+const machineCategories = new Set(["HackMyVM", "春秋"]);
 
 function readParam(name: string) {
   return new URLSearchParams(window.location.search).get(name) || "";
@@ -32,46 +28,53 @@ function writeParams(mutate: (params: URLSearchParams) => void) {
   window.dispatchEvent(new Event("archive-filter-change"));
 }
 
-export default function ArticleArchive({ initialView = "date" }: { initialView?: "date" | "category" }) {
+function kindOf(article: Article) {
+  return machineCategories.has(article.category) ? "machine" : "notes";
+}
+
+function archiveDate(publishedAt: string) {
+  const [year, month, day] = publishedAt.split("-");
+  return `${year}.${Number(month)}.${Number(day)}`;
+}
+
+export default function ArticleArchive() {
   const category = useSyncExternalStore(subscribe, () => readParam("category"), () => "");
+  const kind = useSyncExternalStore(subscribe, () => readParam("kind"), () => "");
   const query = useSyncExternalStore(subscribe, () => readParam("q"), () => "");
-  const viewParam = useSyncExternalStore(subscribe, () => readParam("view"), () => "");
-  const view = viewParam === "date" || viewParam === "category" ? viewParam : initialView;
   const needle = query.trim().toLowerCase();
+  const notesCount = articles.filter(article => kindOf(article) === "notes").length;
+  const machineCount = articles.length - notesCount;
 
   const filtered = useMemo(
     () => articles.filter(article => {
+      if (kind === "notes" && kindOf(article) !== "notes") return false;
+      if (kind === "machine" && kindOf(article) !== "machine") return false;
       if (category && article.category !== category) return false;
       if (!needle) return true;
       return [article.title, article.summary, article.category].join("\n").toLowerCase().includes(needle);
     }),
-    [category, needle],
+    [category, kind, needle],
   );
   const knownCategory = !category || articleCategories.some(item => item.name === category);
 
-  const setView = (next: "date" | "category") => writeParams(params => {
-    if (next === initialView) params.delete("view");
-    else params.set("view", next);
+  const setKind = (next: string) => writeParams(params => {
+    if (next) params.set("kind", next);
+    else params.delete("kind");
   });
 
-  const monthGroups = groupArticlesByMonth(filtered).map(group => ({
-    key: group.key,
-    heading: monthHeading(group.key),
-    items: group.items,
-  }));
-  const categoryGroups = groupArticlesByCategory(filtered).map(group => ({
-    key: group.key,
-    heading: group.key,
-    items: group.items,
-  }));
+  return <div className="catalogue">
+    <div className="catalogue-facets" role="group" aria-label="文章范围">
+      <button className={!kind ? "is-active" : ""} type="button" onClick={() => setKind("")}>全部<span>{articles.length}</span></button>
+      <button className={kind === "notes" ? "is-active" : ""} type="button" onClick={() => setKind("notes")}>笔记<span>{notesCount}</span></button>
+      <button className={kind === "machine" ? "is-active" : ""} type="button" onClick={() => setKind("machine")}>靶机<span>{machineCount}</span></button>
+    </div>
 
-  return <div className="library-archive">
-    <div className="library-toolbar">
+    <div className="catalogue-bar">
       <label className="library-search">
         <input
           type="search"
           value={query}
-          placeholder="搜索标题或摘要"
+          placeholder="搜索文章"
           aria-label="搜索文章"
           enterKeyHint="search"
           onChange={event => writeParams(params => {
@@ -81,46 +84,35 @@ export default function ArticleArchive({ initialView = "date" }: { initialView?:
           })}
         />
       </label>
-      <div className="library-toolbar-row">
-        <div className="library-views" role="group" aria-label="排列方式">
-          <button className={view === "date" ? "is-active" : ""} type="button" onClick={() => setView("date")}>按日期</button>
-          <button className={view === "category" ? "is-active" : ""} type="button" onClick={() => setView("category")}>按分类</button>
-        </div>
-        <nav className="library-filters" aria-label="文章分类">
-          <button className={`library-filter${!category ? " is-active" : ""}`} type="button" onClick={() => writeParams(params => params.delete("category"))}>
-            全部<b>{articles.length}</b>
-          </button>
-          {articleCategories.map(item => (
-            <button
-              className={`library-filter${category === item.name ? " is-active" : ""}`}
-              type="button"
-              onClick={() => writeParams(params => params.set("category", item.name))}
-              key={item.name}
-            >
-              {item.name}<b>{item.count}</b>
-            </button>
-          ))}
-        </nav>
-      </div>
+      <label className="catalogue-pick">
+        <select
+          aria-label="分类"
+          value={knownCategory ? category : ""}
+          onChange={event => writeParams(params => {
+            const next = event.target.value;
+            if (next) params.set("category", next);
+            else params.delete("category");
+          })}
+        >
+          <option value="">全部分类</option>
+          {articleCategories.map(item => <option value={item.name} key={item.name}>{item.name} ({item.count})</option>)}
+        </select>
+      </label>
     </div>
 
     {!knownCategory || filtered.length === 0 ? (
-      <p className="library-empty">{needle ? "没有匹配的文章。" : "这个分类下暂时没有文章。"}</p>
-    ) : needle ? (
-      <>
-        <p className="library-search-count">找到 {filtered.length} 篇</p>
-        <div className="library-grid">
-          {filtered.map((item, index) => <ArticleCard item={item} index={index} key={item.slug} />)}
-        </div>
-      </>
-    ) : view === "date" ? (
-      <ArticleGroups groups={monthGroups} />
-    ) : category ? (
-      <div className="library-grid">
-        {filtered.map((item, index) => <ArticleCard item={item} index={index} key={item.slug} />)}
-      </div>
+      <p className="library-empty">没有匹配的文章。</p>
     ) : (
-      <ArticleGroups groups={categoryGroups} />
+      <div className="catalogue-list">
+        {filtered.map(article => (
+          <Link className="catalogue-record" href={getArticleHref(article)} key={article.slug}>
+            <time dateTime={article.publishedAt} title={formatArticleDate(article.publishedAt)}>{archiveDate(article.publishedAt)}</time>
+            <strong>{article.title}</strong>
+            <span>{article.category}</span>
+          </Link>
+        ))}
+      </div>
     )}
+    <p className="catalogue-foot">{filtered.length === articles.length ? `共 ${articles.length} 篇` : `找到 ${filtered.length} 篇`}</p>
   </div>;
 }

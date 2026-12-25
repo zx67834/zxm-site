@@ -13,10 +13,10 @@ export default function ArticlesPage() {
       <div><Link href="/">首页</Link><Link href="/links">友链</Link><Link href="/terminal">终端</Link><ThemeToggle /></div>
     </nav>
     <section className="subpage-content preview-container">
-      <p className="section-label">ARTICLES</p>
+      <p className="section-label">ARCHIVE</p>
       <h1>文章</h1>
-      <p className="subpage-lead">一共 {articles.length} 篇。按日期看时间线，按分类翻目录，都在这一页。</p>
-      <ArticleArchive initialView="date" />
+      <p className="subpage-lead">一共 {articles.length} 篇，按时间从新到旧。笔记、靶机和分类都在这一页里筛。</p>
+      <ArticleArchive />
     </section>
   </main>;
 }

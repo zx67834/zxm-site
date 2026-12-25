@@ -1382,3 +1382,31 @@ a:focus-visible,button:focus-visible,input:focus-visible { outline:2px solid var
 @media(max-width:720px) {
   .library-search { max-width:none; width:100%; }
 }
+
+.catalogue { display:grid; gap:18px; }
+.catalogue-facets { display:flex; flex-wrap:wrap; gap:8px; }
+.catalogue-facets button { display:inline-flex; align-items:center; gap:8px; padding:7px 12px; border:1px solid var(--line); border-radius:999px; background:transparent; color:var(--muted); font:600 11px/1 ui-monospace,monospace; letter-spacing:.06em; cursor:pointer; }
+.catalogue-facets button span { color:var(--text); font-weight:600; }
+.catalogue-facets button.is-active { border-color:color-mix(in srgb,var(--accent) 46%,var(--line)); background:var(--accent-soft); color:var(--text); }
+.catalogue-bar { display:flex; align-items:center; gap:12px; }
+.catalogue .library-search { max-width:none; }
+.catalogue-pick { position:relative; flex:none; }
+.catalogue-pick select { height:36px; min-width:148px; padding:0 30px 0 14px; border:1px solid var(--line); border-radius:999px; background:color-mix(in srgb,var(--surface) 82%,transparent); color:var(--text); font:12px/1 ui-monospace,monospace; outline:none; appearance:none; cursor:pointer; }
+.catalogue-pick select:focus { border-color:color-mix(in srgb,var(--accent) 48%,var(--line)); }
+.catalogue-pick::after { content:""; position:absolute; right:13px; top:50%; width:6px; height:6px; border-right:1.5px solid var(--muted); border-bottom:1.5px solid var(--muted); transform:translateY(-70%) rotate(45deg); pointer-events:none; }
+.catalogue-list { border-top:1px solid var(--line); }
+.catalogue-record { display:grid; grid-template-columns:108px minmax(0,1fr) auto; align-items:baseline; gap:8px 18px; padding:15px 6px; border-bottom:1px solid var(--line); color:inherit; text-decoration:none; }
+.catalogue-record time { color:var(--muted); font:12px/1 ui-monospace,monospace; }
+.catalogue-record strong { min-width:0; color:color-mix(in srgb,var(--text) 92%,var(--muted)); font:500 16px/1.45 Georgia,"Noto Serif SC",serif; font-weight:550; }
+.catalogue-record span { color:var(--muted); font:11px/1 ui-monospace,monospace; letter-spacing:.06em; white-space:nowrap; }
+.catalogue-record:hover { background:color-mix(in srgb,var(--accent) 7%,transparent); }
+.catalogue-record:hover strong { color:var(--accent); }
+.catalogue-foot { margin:0; color:var(--muted); font:12px/1 ui-monospace,monospace; letter-spacing:.04em; }
+@media(max-width:720px) {
+  .catalogue-bar { align-items:stretch; flex-direction:column; }
+  .catalogue-pick select { width:100%; }
+  .catalogue-record { grid-template-columns:1fr auto; padding-inline:2px; }
+  .catalogue-record time { grid-column:1; }
+  .catalogue-record span { grid-column:2; justify-self:end; }
+  .catalogue-record strong { grid-column:1 / -1; }
+}
