@@ -6,7 +6,7 @@ import NodeField from "./components/NodeField";
 import SiteClock from "./components/SiteClock";
 import SiteLogo from "./components/SiteLogo";
 import ThemeToggle from "./components/ThemeToggle";
-import { articles, getArticleHref } from "./data/articles";
+import { articles, formatArticleDate, getArticleHref } from "./data/articles";
 import { siteUpdates } from "./data/site-updates";
 
 const phrases = [
@@ -153,7 +153,7 @@ export default function Home() {
         <ol className="writing-recent">
           {articles.slice(0, 4).map(article => <li key={article.slug}>
             <Link href={getArticleHref(article)}>
-              <time>{article.publishedAt}</time><span>{article.category}</span><strong>{article.title}</strong>
+              <time dateTime={article.publishedAt}>{formatArticleDate(article.publishedAt)}</time><span>{article.category}</span><strong>{article.title}</strong>
             </Link>
           </li>)}
         </ol>
