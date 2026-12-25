@@ -98,7 +98,7 @@ export default function Home() {
     <section className="preview-section preview-container" id="about">
       <h2 className="section-label">01 / ABOUT</h2>
       <div className="glass about-card">
-        <div className="about-avatar"><img src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/avatar-zxm.png`} alt="zxm" /></div>
+        <div className="about-avatar"><img src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/avatar-zxm.webp`} alt="zxm" width={375} height={384} loading="lazy" decoding="async" fetchPriority="low" /></div>
         <div>
           <p>Hello, this is <strong>zxm</strong>&apos;s blog — where I Ctrl+Z my life.</p>
           <div className="tags"><span>Frontend</span><span>Security</span><span>Blog</span><span>Notes</span></div>
