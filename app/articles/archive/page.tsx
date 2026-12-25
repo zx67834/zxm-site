@@ -14,7 +14,7 @@ export default function ArticlesArchivePage() {
     </nav>
     <section className="subpage-content preview-container">
       <p className="section-label">ARCHIVE</p>
-      <h1>文章</h1>
+      <h1>归档</h1>
       <p className="subpage-lead">一共 {articles.length} 篇，按时间从新到旧。笔记、靶机和分类都在这一页里筛。</p>
       <ArticleArchive />
     </section>
